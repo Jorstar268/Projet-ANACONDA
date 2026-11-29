@@ -3,15 +3,15 @@
 #include <ncurses.h>
 #include "../header/menu.h"
 
-// Initialise le menu principal avec 4 options
+// Initialise le menu sur "Nouvelle partie"
 void initialiser_menu(Menu *m) {
-    m->option_selectionnee = 0; // Commence sur la 1re option ("Nouvelle partie")
-    m->nb_options = 4;          // 4 options dans le menu principal
+    m->option_selectionnee = 0;
+    m->nb_options = 4;
 }
 
-// Affiche le menu principal et met ">" devant l'option active
+// Affiche le menu principal avec ">" devant l'option active
 void afficher_menu(const Menu *m) {
-    clear(); // Efface l'écran ncurses
+    clear(); // Efface l'ecran avant de redessiner
     printw("========================================\n");
     printw("              SNAKE - MENU              \n");
     printw("========================================\n\n");
@@ -22,62 +22,36 @@ void afficher_menu(const Menu *m) {
     printw("%s 4. Quitter\n", (m->option_selectionnee == 3) ? "  >" : "   ");
 
     printw("\nUtilise z (haut), s (bas) puis e pour valider.\n");
-    refresh(); // Met à jour l'affichage à l'écran
+    refresh(); // Envoie l'affichage vers l'ecran
 }
 
-// Demande au joueur le nom du fichier carte (.txt)
+// Utilise directement sauvegarde/carte.txt pour garder le demarrage simple
 void demander_carte(char *nom_carte, int taille) {
-    clear();
-    printw("Nom du fichier carte (.txt) : ");
-    refresh();
-
-    // Active l'affichage des caractères tapés et le curseur le temps de la saisie
-    echo();
-    curs_set(1);
-    getnstr(nom_carte, taille - 1);
-    // Revient en mode jeu
-    noecho();
-    curs_set(0);
-
-    // Retire le '\n' éventuel à la fin de la chaîne
-    int len = strlen(nom_carte);
-    if (len > 0 && nom_carte[len - 1] == '\n') {
-        nom_carte[len - 1] = '\0';
-    }
+    snprintf(nom_carte, (size_t)taille, "sauvegarde/carte.txt");
 }
 
-// Boucle de navigation du menu principal
+// Gere les touches z/s (ou fleches) et 'e' pour changer d'etat
 EtatJeu gerer_menu(Menu *m, char *nom_carte, int *charger_sauvegarde) {
-    int choix;           // int pour bien capter KEY_UP / KEY_DOWN
-    keypad(stdscr, TRUE); // Active les touches fléchées du clavier
+    int choix;
+    keypad(stdscr, TRUE); // Permet de capter KEY_UP et KEY_DOWN
 
     while (1) {
         afficher_menu(m);
-        choix = getch(); // Attend une touche sans appuyer sur Entrée
+        choix = getch(); // Attend une touche sans appuyer sur Entree
 
-        // Déplacement vers le haut
         if (choix == 'z' || choix == 'Z' || choix == KEY_UP) {
-            m->option_selectionnee--;
-            if (m->option_selectionnee < 0) {
-                m->option_selectionnee = m->nb_options - 1;
-            }
-        }
-        // Déplacement vers le bas
-        else if (choix == 's' || choix == 'S' || choix == KEY_DOWN) {
-            m->option_selectionnee++;
-            if (m->option_selectionnee >= m->nb_options) {
-                m->option_selectionnee = 0;
-            }
-        }
-        // Validation avec 'e' (ou 'E')
-        else if (choix == 'e' || choix == 'E') {
+            // Modulo + nb_options evite les nombres negatifs quand on remonte depuis 0
+            m->option_selectionnee = (m->option_selectionnee - 1 + m->nb_options) % m->nb_options;
+        } else if (choix == 's' || choix == 'S' || choix == KEY_DOWN) {
+            m->option_selectionnee = (m->option_selectionnee + 1) % m->nb_options;
+        } else if (choix == 'e' || choix == 'E') {
             if (m->option_selectionnee == 0) {
-                demander_carte(nom_carte, 100); // Demande le fichier .txt
-                *charger_sauvegarde = 0;        // Nouvelle partie, pas une sauvegarde
+                demander_carte(nom_carte, 100);
+                *charger_sauvegarde = 0; // Nouvelle partie
                 return ETAT_JEU;
             }
             if (m->option_selectionnee == 1) {
-                *charger_sauvegarde = 1;        // Indique qu'on charge la sauvegarde
+                *charger_sauvegarde = 1; // Chargement d'une sauvegarde existante
                 return ETAT_JEU;
             }
             if (m->option_selectionnee == 2) {
@@ -90,9 +64,9 @@ EtatJeu gerer_menu(Menu *m, char *nom_carte, int *charger_sauvegarde) {
     }
 }
 
-// Menu affiché lorsqu'on quitte une partie en cours
+// Menu de pause/sortie quand le joueur appuie sur 'q' en jeu
 ChoixSortie menu_quitter_partie(void) {
-    int pos = 0; // Option actuellement sélectionnée (0 à 3)
+    int pos = 0;
     int choix;
     keypad(stdscr, TRUE);
 
@@ -108,12 +82,10 @@ ChoixSortie menu_quitter_partie(void) {
 
         choix = getch();
         if (choix == 'z' || choix == 'Z' || choix == KEY_UP) {
-            pos = (pos - 1 + 4) % 4; // Remonte avec retour en bas si < 0
-        }
-        else if (choix == 's' || choix == 'S' || choix == KEY_DOWN) {
-            pos = (pos + 1) % 4;     // Descend avec retour en haut si >= 4
-        }
-        else if (choix == 'e' || choix == 'E') {
+            pos = (pos - 1 + 4) % 4;
+        } else if (choix == 's' || choix == 'S' || choix == KEY_DOWN) {
+            pos = (pos + 1) % 4;
+        } else if (choix == 'e' || choix == 'E') {
             if (pos == 0) return SORTIE_SAUVEGARDER;
             if (pos == 1) return SORTIE_RECOMMENCER;
             if (pos == 2) return SORTIE_NOUVELLE_CARTE;
