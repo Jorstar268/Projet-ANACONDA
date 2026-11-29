@@ -1,20 +1,19 @@
 #include <stdio.h>
 #include<stdlib.h>
+#include<ncurses.h>
 #include "snake.h"
 #include "carte.h"
-#include "carte.c"
 /* snake.c */
 
-snake *create_snake(carte* c){
+snake *create_snake(void){
   snake *tete = malloc(sizeof(snake));
   if(tete == NULL){
     return NULL;
   }
 
   snake *courant = tete;
-  courant->ligne = 0;
-  courant->colonne = 0;
-  c->elt[courant->ligne][courant->colonne] = 'z';
+  courant->ligne = 1;
+  courant->colonne = 1;
   courant->suivant = NULL;
 
   return tete;
@@ -22,10 +21,14 @@ snake *create_snake(carte* c){
 
 
 void affich_snake(snake *tete,carte* c){
-  snake *courant = tete;
+    if (tete == NULL || c == NULL) {
+        return;
+    }
+	
+   snake *courant = tete;
 
    while(courant != NULL){
-     c->elt[courant->ligne][courant->colonne] = 'z';
+     mvaddch(courant->ligne ,courant->colonne, 'z');
      courant = courant->suivant;
    }
   }
@@ -70,10 +73,14 @@ void  moov_snake(snake *tete, commande direction){
 }
 
 
-int collision_snake(snake *tete){
+int collision_snake(snake *tete, carte *c){
 
  if(tete == NULL){
     return 0;
+ }
+
+ if(c->elt[tete->ligne][tete->colonne] == '#'){        
+    return 1;
  }
 
   snake *courant = tete->suivant;

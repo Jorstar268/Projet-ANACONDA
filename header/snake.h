@@ -20,10 +20,10 @@ typedef enum commande{
   DROITE = 'm',
 }commande;
 
-snake *create_snake(carte *c);
+snake *create_snake(void);
 void affich_snake(snake *tete,carte *c);
 void moov_snake(snake *tete, commande direction);
-int collision_snake(snake *tete);
+int collision_snake(snake *tete, carte *c);
 void plus_snake(snake *tete);
 void free_snake(snake *tete);
 #endif
