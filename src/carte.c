@@ -1,5 +1,6 @@
 #include "carte.h"
 
+
 carte* carte_create(int n, int m){
   int i;
   carte* c = malloc(sizeof(carte));
@@ -44,7 +45,7 @@ carte* carte_file(FILE *fp){
     fscanf(fp, "%d", &ligne);
     fscanf(fp, "%d", &col);
     carte* c = carte_create(ligne, col);
-    int ch = fgetc(fp);
+    char ch = fgetc(fp);
     while (ch != '\n' && ch != EOF) {
         ch = fgetc(fp);
     }
@@ -54,7 +55,7 @@ carte* carte_file(FILE *fp){
 	  if (ch == '\n') {
 	    ch = fgetc(fp); 
           }
-          c->elt[i][j] = (char)ch;
+          c->elt[i][j] = ch;
 	}
     }
     return c;
