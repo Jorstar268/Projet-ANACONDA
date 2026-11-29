@@ -1,32 +1,38 @@
 #include <stdio.h>
+#include<stdlib.h>
 #include "snake.h"
-
+#include "carte.h"
+#include "carte.c"
 /* snake.c */
 
-void affich_snake(snake *tete, /*matrice*/){
-  int anc_ligne_queue;
-  int anc_colonne_queue;
-
-  if (tete == NULL){
-    return;
+snake *create_snake(carte* c){
+  snake *tete = malloc(sizeof(snake));
+  if(tete == NULL){
+    return NULL;
   }
 
   snake *courant = tete;
+  courant->ligne = 0;
+  courant->colonne = 0;
+  c->elt[courant->ligne][courant->colonne] = 'z';
+  courant->suivant = NULL;
 
-  while(courant != NULL){
-    matrice[courant->ligne][courant->colonne] = 'z';
-    courant->ligne = anc_ligne_queue;
-    courant->colonne = anc_colonne_queue;
-    courant = courant->suivant;
-  }
-  if(courant == NULL){
-    matrice[anc_ligne_queue][anc_colonne_queue] = ' ';/*remettre l'ancienne valeur pas juste la remplacer par un espace*/
-  }
+  return tete;
 }
 
 
+void affich_snake(snake *tete,carte* c){
+  snake *courant = tete;
 
-void  moov_snake(snake *tete, int direction){
+   while(courant != NULL){
+     c->elt[courant->ligne][courant->colonne] = 'z';
+     courant = courant->suivant;
+   }
+  }
+
+
+
+void  moov_snake(snake *tete, commande direction){
   int ligne_temp, colonne_temp;
   int ligne_ancienne = tete->ligne;
   int colonne_ancienne = tete->colonne;
@@ -39,23 +45,23 @@ void  moov_snake(snake *tete, int direction){
 
   switch (direction) {
     case HAUT :
-        tête->ligne = tete->ligne - 1;
+        tete->ligne = tete->ligne - 1;
         break;
 
     case BAS :
-        tête->ligne = tete->ligne + 1;
+        tete->ligne = tete->ligne + 1;
         break;
 
     case GAUCHE :
-        tête->colonne = tete->colonne - 1;
+        tete->colonne = tete->colonne - 1;
         break;
 
     case DROITE :
-        tête->colonne = tete->colonne + 1;
+        tete->colonne = tete->colonne + 1;
         break;
   }
 
- while(courant != NULL){
+  while(courant != NULL){
     ligne_temp = courant->ligne, colonne_temp = courant->colonne;
     courant->ligne = ligne_ancienne, courant->colonne = colonne_ancienne;
     ligne_ancienne = ligne_temp, colonne_ancienne = colonne_temp;
@@ -64,18 +70,49 @@ void  moov_snake(snake *tete, int direction){
 }
 
 
-int plus_snake(snake *tete){
+int collision_snake(snake *tete){
+
+ if(tete == NULL){
+    return 0;
+ }
+
+  snake *courant = tete->suivant;
+
+  while(courant != NULL){
+    if(courant->ligne == tete->ligne && courant->colonne == tete->colonne){
+      return 1;
+    }
+    courant = courant->suivant;
+  }
+  return 0;
+}
+
+
+void plus_snake(snake *tete){
   snake *courant = tete;
-  char bonus;
 
-  while(tete[ligne][colonne] != courant[ligne][colonne]){
-
-    if(courant[ligne][colonne] == bonus){
-    while(courant->suivant != NULL){
-      courant = courant->suivant;
-    }
-    courant[ligne-1][colonne-1] = "z";
-    }
+  if(tete == NULL){
+    return;
   }
 
+   while(courant->suivant != NULL){
+      courant = courant->suivant;
+   }
+   snake *nouvelle = malloc(sizeof(snake));
+   if(nouvelle == NULL){
+     return;
+   }
+   nouvelle->ligne = courant->ligne, nouvelle->colonne = courant->colonne;
+   nouvelle->suivant = NULL;
+   courant->suivant = nouvelle;
+ }
+
+void free_snake(snake *tete){
+  snake *courant = tete;
+
+   while(courant != NULL){
+    snake *suivant = courant->suivant;
+    free(courant);
+    courant = suivant;
+  }
 }

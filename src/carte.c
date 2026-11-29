@@ -48,7 +48,7 @@ carte* carte_file(FILE *fp){
     while (ch != '\n' && ch != EOF) {
         ch = fgetc(fp);
     }
-    for (i = 1; i < c->n; i++) {
+    for (i = 0; i < c->n; i++) {
 	for (j = 0; j < c->m; j++) {   
 	  ch = fgetc(fp);
 	  if (ch == '\n') {
