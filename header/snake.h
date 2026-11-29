@@ -1,6 +1,8 @@
 #ifndef SNAKE_H
 #define SNAKE_H
 
+#include "carte.h"
+
 /*snake.h                                                                                                                                                                                                      
  *Déclaration de la structure snake                                                                                                                                                                            
  */
@@ -12,14 +14,17 @@ typedef struct snake{
     }snake;
 
 typedef enum commande{
-  HAUT,
-  BAS,
-  GAUCHE,
-  DROITE,
+  HAUT = 'o',
+  BAS ='l',
+  GAUCHE = 'k',
+  DROITE = 'm',
 }commande;
 
-void affich_snake(snake *tete,/*matrice*/);
-int moov_snake(snake *tete, commande direction);
-int plus_snake(snake *tete);
-
+snake *create_snake(carte *c);
+void affich_snake(snake *tete,carte *c);
+void moov_snake(snake *tete, commande direction);
+int collision_snake(snake *tete);
+void plus_snake(snake *tete);
+void free_snake(snake *tete);
 #endif
+
