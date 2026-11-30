@@ -25,9 +25,30 @@ void afficher_menu(const Menu *m) {
     refresh(); // Envoie l'affichage vers l'ecran
 }
 
-// Utilise directement sauvegarde/carte.txt pour garder le demarrage simple
+// Affiche les cartes disponibles (pour l'instant 1 seule, facile d'en ajouter d'autres plus tard)
 void demander_carte(char *nom_carte, int taille) {
-    snprintf(nom_carte, (size_t)taille, "sauvegarde/carte.txt");
+    int choix;
+    while (1) {
+        clear();
+        printw("Choisis une carte :\n\n");
+        printw("  1. Carte 1 (sauvegarde/carte.txt)\n");
+        // Plus tard, tu pourras ajouter ici :
+        // printw("  2. Carte 2 (sauvegarde/carte2.txt)\n");
+        printw("\nTape le numero puis valide avec Entree : ");
+        refresh();
+
+        flushinp();
+        echo();
+        curs_set(1);
+        scanw("%d", &choix);
+        noecho();
+        curs_set(0);
+
+        if (choix == 1) {
+            snprintf(nom_carte, (size_t)taille, "sauvegarde/carte.txt");
+            return;
+        }
+    }
 }
 
 // Gere les touches z/s (ou fleches) et 'e' pour changer d'etat
