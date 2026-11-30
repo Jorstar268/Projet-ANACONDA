@@ -1,0 +1,5 @@
+o 95
+pas_olivio 25
+o 20
+o 15
+o 10

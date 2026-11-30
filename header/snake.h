@@ -26,5 +26,7 @@ void moov_snake(snake *tete, commande direction);
 int collision_snake(snake *tete, carte *c);
 void plus_snake(snake *tete);
 void free_snake(snake *tete);
+char manger_lettre(snake *tete, carte *c);
+char placer_lettre_aleatoire(carte *c, snake *tete);
 #endif
 

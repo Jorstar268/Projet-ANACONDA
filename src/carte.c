@@ -50,13 +50,13 @@ carte* carte_file(FILE *fp){
         ch = fgetc(fp);
     }
     for (i = 0; i < c->n; i++) {
-	for (j = 0; j < c->m; j++) {   
-	  ch = fgetc(fp);
-	  if (ch == '\n') {
-	    ch = fgetc(fp); 
-          }
-          c->elt[i][j] = ch;
-	}
+	    for (j = 0; j < c->m; j++) {   
+	        ch = fgetc(fp);
+	        if (ch == '\n') {
+	            ch = fgetc(fp); 
+            }
+            c->elt[i][j] = ch;
+	    }
     }
     return c;
 }

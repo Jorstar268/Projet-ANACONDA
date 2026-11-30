@@ -9,9 +9,6 @@
 
 #define MAX_SCORES 5
 
-// Fonctions de ton collegue (lettre.c et manger.c)
-char placer_lettre_aleatoire(carte *c, snake *tete);
-char manger_lettre(snake *tete, carte *c);
 
 typedef struct {
     char nom[100];
@@ -308,3 +305,5 @@ int main(void) {
     endwin();
     return 0;
 }
+
+
