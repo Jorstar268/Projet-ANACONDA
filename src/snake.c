@@ -44,11 +44,13 @@ void  moov_snake(snake *tete, commande direction){
   if(tete == NULL){
     return;
   }
-
+  //int dir = 2;
 
   switch (direction) {
     case HAUT :
+        
         tete->ligne = tete->ligne - 1;
+
         break;
 
     case BAS :
