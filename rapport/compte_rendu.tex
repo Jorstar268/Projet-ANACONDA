@@ -1,0 +1,159 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+%\usepackage{fontspec}
+\usepackage[french, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{float}
+
+
+\begin{document}
+
+\section{Introduction}
+
+\subsection{Problème}
+Les principaux problèmes rencontrés lors de la conception de notre projet, la création d'un jeu Snake en langage C à partir des compétences acquises durant notre cursus de licence, concernent d'abord la création de la carte dans laquelle le jeu se déroule : les retours à la ligne (\texttt{\textbackslash n}) nous posaient problème car ils empêchaient un bon affichage de la carte.
+
+Dans un second temps, l'utilisation des listes chaînées pour créer le serpent s'est révélée plus compliquée que prévu, car la gestion des mouvements du serpent devait entièrement être programmée via ces listes chaînées.
+
+Dans un troisième temps, pour la création du menu, la récupération des entrées clavier en temps réel a constitué une difficulté. Enfin, la création des bonus a demandé de prendre en compte simultanément la carte, le serpent et le menu : ils doivent être bien coordonnés avec l'ensemble pour fonctionner correctement.
+
+\subsection{Contexte et cadre}
+Ce projet s'inscrit dans le cadre de l'unité d'enseignement \textbf{Programmation III} de notre cursus de licence. Réalisé en équipe de quatre étudiants (Olivio, Emilton, Meïla et Jorlui) entre le 15 octobre et le 2 décembre 2026, il vise à concevoir une application complète en langage C fonctionnant dans le terminal à l'aide de la bibliothèque \texttt{ncurses}, tout en assurant une gestion rigoureuse de la mémoire dynamique (sans fuite mémoire) et une compilation modulaire via un \texttt{Makefile}.
+
+\subsection{Objectifs et planification (Diagramme de Gantt)}
+L'objectif commun du groupe est de mener le projet à bien avant la date limite et d'obtenir une bonne note, mais aussi de renforcer la cohésion d'équipe et de mettre à profit les compétences acquises récemment afin de mieux les maîtriser et d'enrichir nos compétences informatiques.
+
+Le calendrier prévisionnel du projet s'articule en deux phases principales : une phase de développement des différents modules (du 15 octobre au 1\textsuperscript{er} décembre 2026) suivie d'une phase de tests d'intégration (du 13 novembre au 2 décembre 2026).
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\textwidth]{img/Gantt.jpeg}
+  \caption{Diagramme de Gantt du projet.}
+\end{figure}
+
+\section{Conception}
+
+\subsection{Comment résoudre le problème}
+Pendant la conception du jeu Snake, nous avons rencontré certains problèmes soulignés précédemment dans l'introduction. Tout d'abord le problème de la carte, qui était les retours à la ligne (\texttt{\textbackslash n}), leur mauvais placement empêchant le bon affichage de la carte. Pour résoudre ce problème, il a fallu remplacer \texttt{fgets} par \texttt{fprintf} pour les récupérer et bien les afficher.
+
+Ensuite, le problème du serpent était l'utilisation des listes chaînées car la gestion des déplacements du serpent devait entièrement être programmée à l'aide de listes chaînées. Pour résoudre ce problème, j'ai utilisé des pointeurs pour parcourir la liste et actualiser la position des segments.
+
+Enfin, le problème du menu venait de la récupération des entrées clavier en temps réel et de la navigation entre les différents écrans (accueil, meilleurs scores, pause, etc.). Pour résoudre ce problème, j'ai utilisé \texttt{ncurses} avec \texttt{keypad(stdscr, TRUE)} et \texttt{getch()} afin de lire instantanément les touches (comme \texttt{z}, \texttt{s}, \texttt{e} ou les flèches) sans attendre la touche Entrée. Pour déplacer le curseur \texttt{>} sans dépasser les bornes du menu, j'ai utilisé l'opérateur modulo (\texttt{\%}), en ajoutant \texttt{nb\_options} lorsqu'on remonte afin d'éviter un indice négatif. Enfin, pour la saisie du numéro de carte (\texttt{demander\_carte}), le programme réactive temporairement l'affichage (\texttt{echo()}), le curseur (\texttt{curs\_set(1)}) et vide le tampon (\texttt{flushinp()}) avant de lire avec \texttt{scanw}, puis repasse en mode navigation classique.
+
+Puis pour finir, les bonus demandent de prendre en compte la carte, le serpent et le menu. Et pour ça, les fonctions \texttt{lettre.c} permettent de prendre la position du serpent et \texttt{manger.c} prend en compte la carte.
+
+\subsection{Choix et priorité}
+Durant notre projet, notre première priorité était de vérifier que le serpent et la carte pouvaient fonctionner ensemble. Ensuite, notre deuxième priorité était l'ajout des bonus et la troisième priorité était d'ajouter le menu et ses fonctionnalités pour permettre à l'utilisateur d'avoir accès au jeu.
+
+\subsection{Description des structures de données}
+
+\subsubsection{La carte}
+La carte est représentée sous forme d'une matrice de $n$ lignes et $m$ colonnes allouée dynamiquement avec \texttt{malloc}. Chaque case représente une aire de jeu. La construction de la carte dépend de ses 4 fonctions :
+\begin{itemize}
+    \item \texttt{create\_carte} : alloue l'espace dans lequel sera représentée la carte ainsi que l'espace dans la carte pour que les caractères du serpent puissent occuper l'espace.
+    \item \texttt{carte\_print} : parcourt la carte en utilisant deux boucles \texttt{for} imbriquées avec $n$ qui représente les lignes et $m$ les colonnes.
+    \item \texttt{carte\_file} : permet de charger la carte à partir d'un fichier.
+    \item \texttt{carte\_free} : à l'aide d'une boucle \texttt{for}, libère l'espace alloué par la carte.
+\end{itemize}
+Le \texttt{main} va charger la carte et l'afficher à l'aide de boucles \texttt{for} imbriquées : une boucle qui parcourt les lignes et une qui parcourt les colonnes. Les limites de la carte sont délimitées par le caractère \texttt{\#}.
+
+\subsubsection{Le serpent}
+Le serpent est représenté à l'aide d'une liste chaînée. Chaque maillon de la liste correspond à un segment du serpent et contient ses coordonnées ainsi qu'un pointeur vers le segment suivant. Quand le serpent se déplace, la tête du serpent change de position et chaque segment récupère la position du segment précédent.
+
+La construction du serpent dépend des fonctions suivantes :
+\begin{itemize}
+    \item \texttt{create\_snake} : alloue l'espace dans lequel va se présenter le serpent.
+    \item \texttt{affich\_snake} : parcourt la liste et affiche les segments de la liste.
+    \item \texttt{Moov\_snake} : permet de déplacer la tête du serpent et actualise les positions des segments suivants.
+    \item \texttt{collision\_snake} : permet de vérifier si le serpent touche les limites de la carte ou s'il rencontre l'un de ses segments, ce qui nous fait quitter la partie.
+    \item \texttt{plus\_snake} : permet de rajouter un segment à la fin de la liste.
+    \item \texttt{free\_snake} : permet de libérer l'espace alloué par le serpent en parcourant la liste avec une boucle \texttt{while} et libère chaque segment.
+\end{itemize}
+Le serpent est chargé dans le \texttt{main} puis affiché dans la carte aux positions $n = 1$ et $m = 1$. Ses mouvements sont possibles grâce à la bibliothèque \texttt{<ncurses.h>} et ses fonctions de gestion du jeu : \texttt{initscr()} qui initialise \texttt{ncurses}, \texttt{cbreak()} qui permet de lire les touches sans attendre l'entrée, \texttt{noecho()} qui empêche les touches de s'afficher dans le terminal, \texttt{keypad(stdscr, TRUE)} qui active la reconnaissance des touches spéciales et enfin \texttt{nodelay(stdscr, TRUE)} qui permet de ne pas bloquer le programme en attendant une touche.
+
+\subsubsection{Les bonus}
+Les bonus comptent deux fonctions : \texttt{manger.c} décrit l'interaction du serpent avec la lettre touchée ; s'il y a une lettre à la case où se trouve la tête du serpent, la fonction la fait disparaître et le serpent grandit. La fonction \texttt{lettre.c} permet dans un premier temps de placer une lettre de manière aléatoire sur la carte, et dans un deuxième temps de savoir exactement où le serpent se trouve pour éviter de faire apparaître une lettre aux coordonnées du serpent.
+
+\subsubsection{Le menu}
+Le menu s'appuie sur des structures et types énumérés définis dans \texttt{header/menu.h} pour suivre l'état de l'interface et communiquer avec le reste du programme :
+\begin{itemize}
+    \item \texttt{EtatJeu} (énumération) : regroupe les quatre grands états renvoyés par \texttt{gerer\_menu()} : \texttt{ETAT\_MENU} pour l'écran d'accueil, \texttt{ETAT\_JEU} pour lancer ou reprendre une partie, \texttt{ETAT\_SCORES} pour afficher les meilleurs scores et \texttt{ETAT\_QUITTER} pour fermer le programme.
+    \item \texttt{ChoixSortie} (énumération) : correspond aux quatre actions renvoyées par \texttt{menu\_quitter\_partie()} lorsqu'on met la partie en pause avec \texttt{q} : \texttt{SORTIE\_SAUVEGARDER} pour enregistrer avant de revenir au menu, \texttt{SORTIE\_RECOMMENCER} pour repartir de zéro, \texttt{SORTIE\_NOUVELLE\_CARTE} pour changer de carte et \texttt{SORTIE\_QUITTER} pour arrêter la partie en cours.
+    \item \texttt{Menu} (structure) : regroupe l'état du menu principal afin de le passer par pointeur aux fonctions d'initialisation, d'affichage et de gestion : elle contient \texttt{option\_selectionnee} (l'indice de l'option active marquée par \texttt{>}, à \texttt{0} pour « Nouvelle partie ») et \texttt{nb\_options} (le nombre total de choix, fixé à \texttt{4} dans \texttt{initialiser\_menu}).
+\end{itemize}
+
+\section{Résultats}
+
+\subsection{Tests}
+Les tests ont porté sur l'affichage console, la navigation dans les menus, les déplacements, l'évolution de la partie et la gestion des fins de partie :
+\begin{itemize}
+\item \textbf{Menus et navigation :} Le menu principal s'affiche bien et on peut déplacer le curseur avec les flèches. On peut bien utiliser la lettre e pour confirmer. Le menu de pause fonctionne bien, on peut utiliser les flèches pour bouger le curseur et confirmer avec e. Seul le bouton "Sauvegarder" ne fonctionne pas.
+\item \textbf{Affichage de la grille et déplacements :} La carte s'affiche bien, on peut avancer en utilisant les touches "o, k, l, m" sans avoir à cliquer sur entrée à chaque fois malheureusement on peut aller du côté opposé à là où est la tête. Exemple si on va vers le bas on peut quand même aller en haut donc pendant un moment la tête est dans le corps et si le serpent fait plus de 2 lettres on perd.
+\item \textbf{Conditions de défaite et sortie :} L'utilisateur perd bien quand il se cogne contre les murs et quand il se cogne contre sa queue.
+\item \textbf{Gestion mémoire :} La bonne gestion de l'allocation et de la libération de la mémoire a été vérifiée avec valgrind, il indique 0 octet perdu ce qui confirme que l'ensemble des structures dynamiquement allouées par le programme a bien été libéré avec free() les still reachable et probably lost proviennent de la bibliothèque ncurses ce qui est un comportement standard de cette bibliothèque.(voir \texttt{memoire.jpg}).
+\end{itemize}
+Les fonctionnalités d'apparition/disparition automatique des bonus et de sauvegarde de partie ne sont pas fonctionnelles dans cette version.
+
+\subsection{Simulation}
+La simulation suit le déroulement d'une exécution dans le terminal :
+\begin{enumerate}
+  \item \textbf{Initialisation :} depuis le menu principal SNAKE - MENU, le joueur lance une partie ; la carte s'affiche avec le serpent initial z, une lettre I sur la grille et un score initial à 0.
+  \item \textbf{Évolution en cours de jeu :} au fil des déplacements, la partie progresse avec un score atteignant "25", un serpent allongé "zzzz" et une lettre "G" visible près de la bordure.
+  \item \textbf{Interruption ou défaite :} l'utilisateur peut ouvrir le menu de pause/sortie Sauvegarder la partie (qui ne marche pas), Recommencer a zero, Charger une nouvelle carte, Sortir du jeu ou déclencher une défaite affichant Perdu ! Score final : 0.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{img/menu_principal.png}
+    \caption{Menu principal du jeu Snake dans le terminal.}
+    \label{fig:menu-principal}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{img/Mise_en_pause.png}
+    \caption{Menu affiché lors de la mise en pause ou de la sortie d'une partie.}
+    \label{fig:menu-pause}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\linewidth]{img/debut_partie.png}
+  \caption{Début de partie avec le serpent z, le score à 0.}
+  \label{fig:debut-partie}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\linewidth]{img/Partie_en_cours.png}
+  \caption{Partie en cours avec un score de "25", un corps allongé et la lettre "G" visible près de la bordure.}
+  \label{fig:partie-en-cours}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\linewidth]{img/ecran_defaite.png}
+  \caption{Écran de fin de partie après défaite.}
+  \label{fig:fin-partie}
+\end{figure}
+
+
+\section{Conclusion}
+
+\subsection{Ce que vous avez réussi}
+Pour conclure, nous avons d'abord mis en place le menu permettant au joueur de choisir de lancer ou non une partie. Ensuite, nous avons créé la carte qui délimite la zone de jeu et accueille le serpent. Dans un troisième temps, nous avons développé le serpent et ses contrôles au clavier : lorsqu'il atteint une lettre, il la mange et grandit. Des lettres apparaissent aléatoirement dans les limites de la carte après chaque lettre mangée, et chaque voyelle ou consonne rapporte des points. À la fin de chaque partie, le score s'affiche et le joueur peut choisir de rejouer ou de quitter. La défaite survient en cas de collision avec soi-même ou avec un mur, et la victoire est atteinte lorsqu'il n'y a plus de place disponible après avoir mangé toutes les lettres.
+
+\subsection{Limites}
+Les limites actuelles du jeu tiennent d'abord à sa simplicité : agréable pour passer quelques minutes, il reste encore trop basique pour fidéliser sur la durée et gagnerait à proposer davantage de fonctionnalités. D'autre part, l'interface et l'expérience de jeu restent minimalistes, sans réglage de difficulté ni personnalisation visuelle, ce qui limite la rejouabilité.
+
+\subsection{Perspectives}
+Comme perspectives, le jeu pourrait intégrer un système de sauvegarde permettant de reprendre une partie en cours, ainsi qu'une interface graphique avec la SDL pour sélectionner la difficulté directement depuis le menu et la carte de jeu. On pourra mettre le meilleur score et le score actuel atteint, et également ajouter un mode « sans bord » (téléportation du serpent du bord visible vers le côté opposé), introduire de la nourriture piégée entraînant une défaite immédiate si elle est ingérée, et permettre au joueur de choisir l'apparence de son serpent.
+
+\end{document}
+\end{document}

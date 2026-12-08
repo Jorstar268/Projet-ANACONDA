@@ -1,0 +1,5 @@
+o 305
+o 95
+emil 70
+emil 50
+emil 45

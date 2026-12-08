@@ -1,5 +1,0 @@
-o 95
-o 35
-o 25
-pas_olivio 25
-o 20

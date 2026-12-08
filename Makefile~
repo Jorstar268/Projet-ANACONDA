@@ -1,0 +1,17 @@
+all: carte.o menu.o snake.o main.o
+	gcc obj/carte.o obj/menu.o obj/snake.o –o bin/snake –lncurses 
+
+carte.o: src/carte.c
+	gcc –c src/carte.c –Wall –Iheader –o obj/carte.o
+
+menu.o: src/menu.c
+	gcc –c src/menu.c –Wall –Iheader –o obj/menu.o
+
+snake.o: src/snake.c
+	gcc -c src/snake.c -Wall -Iheader -o obj/snake.o
+
+main.o: main.c
+	gcc –c src/main.c –Wall –Iheader –o obj/main.o
+
+clean:
+	rm obj/*.o ; rm bin/snake
